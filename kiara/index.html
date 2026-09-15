@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7cfe3">
+  <meta name="description" content="A weather-aware Daddy + Kiara weekend adventure picker.">
+  <title>Daddy + Kiara Weekend Picker</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #352b35;
+  --muted: #786b78;
+  --paper: #fffafc;
+  --card: rgba(255,255,255,.88);
+  --pink: #e97cad;
+  --pink-dark: #c9538a;
+  --pink-soft: #f8dbea;
+  --lavender: #ddd2f6;
+  --yellow: #ffe9a8;
+  --mint: #d6f1e6;
+  --blue: #dcecfb;
+  --line: rgba(73,49,64,.12);
+  --shadow: 0 20px 50px rgba(108, 63, 89, .13);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255,233,168,.7), transparent 24rem),
+    radial-gradient(circle at 90% 22%, rgba(221,210,246,.75), transparent 25rem),
+    linear-gradient(160deg, #fff7fb, #fdf9f0 52%, #f5fbff);
+}
+button, select { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+.app-shell { width: min(760px, 100%); margin: 0 auto; padding: 28px 18px 36px; }
+.hero { text-align: center; padding: 12px 0 8px; }
+.eyebrow, .mini-label, .result-topline { font-size: .73rem; font-weight: 850; letter-spacing: .13em; color: var(--muted); }
+.hero-emoji { font-size: clamp(4rem, 16vw, 6.25rem); line-height: 1; margin: 12px 0 6px; }
+h1 { font-size: clamp(2.15rem, 8vw, 4rem); line-height: .98; margin: 0; letter-spacing: -.055em; }
+.tagline { margin: 12px auto 0; color: var(--muted); font-size: 1.05rem; }
+.weekend-card {
+  margin: 24px auto 16px; max-width: 560px; padding: 17px 18px; text-align: left; display: flex;
+  align-items: center; justify-content: space-between; gap: 16px; background: var(--card); border: 1px solid var(--line);
+  border-radius: 24px; box-shadow: 0 10px 30px rgba(108, 63, 89, .08); backdrop-filter: blur(10px);
+}
+.weather-main { font-size: 1.08rem; font-weight: 800; margin-top: 4px; }
+.weather-sub { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+.weather-icon { font-size: 2.6rem; flex: 0 0 auto; }
+.pick-button {
+  width: min(560px, 100%); min-height: 76px; border: 0; border-radius: 25px; padding: 18px 22px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  background: linear-gradient(135deg, var(--pink), #f29bc2); color: #fff; font-size: clamp(1.25rem, 5vw, 1.65rem);
+  font-weight: 900; box-shadow: 0 15px 35px rgba(201,83,138,.28), inset 0 1px 0 rgba(255,255,255,.4);
+  cursor: pointer; transition: transform .16s ease, box-shadow .16s ease;
+}
+.pick-button:active { transform: scale(.985); box-shadow: 0 8px 20px rgba(201,83,138,.25); }
+.pick-button:focus-visible, button:focus-visible, select:focus-visible { outline: 4px solid rgba(79,127,255,.28); outline-offset: 3px; }
+.sparkle { font-size: 1.15em; }
+.hint { color: var(--muted); font-size: .86rem; margin: 10px 0 0; }
+.result-card, .progress-card, .parent-panel { background: var(--card); border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); backdrop-filter: blur(12px); }
+.result-card { margin-top: 20px; padding: 22px; }
+.result-topline { color: var(--pink-dark); }
+.result-body { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; margin-top: 10px; }
+.result-emoji { font-size: 3.4rem; }
+.result-card h2 { margin: 0; font-size: clamp(1.55rem, 6vw, 2.25rem); letter-spacing: -.03em; line-height: 1.04; }
+.result-card p { margin: 7px 0 0; color: var(--muted); line-height: 1.45; }
+.why-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.why-pill { background: var(--pink-soft); color: #7b3d5b; border-radius: 999px; padding: 8px 11px; font-size: .82rem; font-weight: 750; }
+.result-actions { display: grid; grid-template-columns: 1.25fr .9fr; gap: 10px; margin-top: 20px; }
+.primary-action, .secondary-action { min-height: 50px; border-radius: 16px; font-weight: 850; cursor: pointer; }
+.primary-action { border: 0; background: var(--ink); color: white; }
+.secondary-action { border: 1px solid var(--line); background: white; color: var(--ink); }
+.progress-card { margin-top: 18px; padding: 18px; }
+.progress-copy { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.progress-copy strong { display: block; margin-top: 3px; }
+.progress-number { font-weight: 900; font-size: 1.2rem; }
+.progress-track { height: 12px; background: #f0e9ed; border-radius: 999px; overflow: hidden; margin-top: 12px; }
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--pink), #f2a5c7); border-radius: inherit; transition: width .3s ease; }
+.parent-panel { margin-top: 18px; overflow: hidden; box-shadow: none; }
+.parent-panel summary { cursor: pointer; padding: 17px 18px; font-weight: 800; list-style: none; }
+.parent-panel summary::-webkit-details-marker { display:none; }
+.parent-panel summary::after { content: "＋"; float: right; color: var(--muted); }
+.parent-panel[open] summary::after { content: "−"; }
+.parent-content { border-top: 1px solid var(--line); padding: 18px; }
+.field-label { display: block; font-size: .8rem; color: var(--muted); font-weight: 800; margin-bottom: 7px; }
+select { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); padding: 0 12px; font-size: 1rem; }
+.parent-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.parent-stats div { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 13px; text-align:center; }
+.parent-stats span { display: block; font-size: 1.55rem; font-weight: 900; }
+.parent-stats small { color: var(--muted); }
+.text-button { border: 0; padding: 10px 0; background: transparent; color: var(--pink-dark); font-weight: 800; cursor: pointer; }
+.text-button:disabled { opacity: .4; cursor: default; }
+.completed-list { max-height: 260px; overflow: auto; margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: #fff; border: 1px solid var(--line); }
+.completed-list ol { padding-left: 22px; margin: 0; }
+.completed-list li { padding: 5px 0; }
+.danger-zone { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center; margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+.reset-button { min-height: 42px; border: 1px solid rgba(156,50,70,.25); background: #fff7f8; color: #9c3246; border-radius: 12px; padding: 8px 12px; font-weight: 750; cursor: pointer; }
+footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 18px 4px 0; color: var(--muted); font-size: .76rem; }
+.hidden { display: none !important; }
+.confetti { position: fixed; pointer-events: none; font-size: 1.2rem; animation: pop 900ms ease-out forwards; z-index: 20; }
+@keyframes pop { from { transform: translate(0,0) rotate(0); opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(320deg); opacity: 0; } }
+@media (max-width: 520px) { .app-shell { padding-inline: 14px; } .result-actions { grid-template-columns: 1fr; } .result-body { grid-template-columns: 1fr; text-align: center; } .why-row { justify-content: center; } .weekend-card { border-radius: 20px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; } }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <section class="hero" aria-labelledby="app-title">
+      <div class="eyebrow">OUR WEEKEND ADVENTURE</div>
+      <div class="hero-emoji" aria-hidden="true">👨‍👧</div>
+      <h1 id="app-title">Daddy + Kiara Day</h1>
+      <p class="tagline">One button. One surprise. One weekend together.</p>
+      <div class="weekend-card" aria-live="polite">
+        <div><div class="mini-label" id="weekendLabel">THIS SATURDAY</div><div class="weather-main" id="weatherMain">Checking the weather…</div><div class="weather-sub" id="weatherSub">Sylvania, Ohio</div></div>
+        <div class="weather-icon" id="weatherIcon" aria-hidden="true">🌤️</div>
+      </div>
+      <button id="pickButton" class="pick-button" type="button"><span class="sparkle" aria-hidden="true">✨</span><span>Pick Our Date!</span><span class="sparkle" aria-hidden="true">✨</span></button>
+      <p class="hint">I’ll use the forecast, the season, and what we’ve already done.</p>
+    </section>
+    <section id="resultCard" class="result-card hidden" aria-live="polite" aria-atomic="true">
+      <div class="result-topline">THIS WEEK'S PICK</div>
+      <div class="result-body"><div class="result-emoji" id="resultEmoji" aria-hidden="true">🎉</div><div><h2 id="resultTitle"></h2><p id="resultDescription"></p></div></div>
+      <div class="why-row"><span class="why-pill" id="weatherWhy"></span><span class="why-pill" id="seasonWhy"></span></div>
+      <div class="result-actions"><button id="doneButton" class="primary-action" type="button">✓ We did it!</button><button id="rerollButton" class="secondary-action" type="button">Pick another</button></div>
+    </section>
+    <section class="progress-card">
+      <div class="progress-copy"><div><div class="mini-label">OUR YEAR</div><strong id="progressText">0 of 52 adventures</strong></div><div class="progress-number" id="progressNumber">0%</div></div>
+      <div class="progress-track" aria-hidden="true"><div id="progressFill" class="progress-fill"></div></div>
+    </section>
+    <details class="parent-panel">
+      <summary>Parent controls</summary>
+      <div class="parent-content">
+        <label class="field-label" for="weekendDay">Pick for</label>
+        <select id="weekendDay"><option value="6">Saturday</option><option value="0">Sunday</option></select>
+        <div class="parent-stats"><div><span id="remainingCount">52</span><small>left</small></div><div><span id="completedCount">0</span><small>done</small></div></div>
+        <button id="showCompletedButton" class="text-button" type="button">Show completed adventures</button>
+        <div id="completedList" class="completed-list hidden"></div>
+        <div class="danger-zone"><button id="undoButton" class="text-button" type="button" disabled>Undo last completed</button><button id="resetButton" class="reset-button" type="button">Reset the whole year</button></div>
+      </div>
+    </details>
+    <footer><span>Made for Daddy + Kiara 💖</span><span id="weatherStatus">Weather: loading</span></footer>
+  </main>
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'daddy-kiara-date-picker-v1';
+  const LOCATION = { name: 'Sylvania, Ohio', latitude: 41.7146, longitude: -83.7060, timezone: 'America/New_York' };
+  const activities = [
+    {id:1,name:'Daddy–Daughter Breakfast Date',emoji:'🥞',setting:'indoor',desc:'Pajamas optional. Kiara picks the breakfast spot.'},
+    {id:2,name:'Build the Ultimate Living-Room Fort',emoji:'🏰',setting:'indoor',desc:'Blankets, pillows, lights, snacks, and a movie inside.'},
+    {id:3,name:'Library Adventure',emoji:'📚',setting:'indoor',desc:'Pick a stack of books and read a favorite together afterward.'},
+    {id:4,name:'Bake Cookies From Scratch',emoji:'🍪',setting:'indoor',desc:'Mix, bake, decorate, and accept whatever sprinkle chaos happens.'},
+    {id:5,name:'Indoor Pool Day',emoji:'🏊',setting:'indoor',desc:'Swimming, splashing, and a post-pool snack.'},
+    {id:6,name:'Daddy Does Kiara’s Hair Day',emoji:'🎀',setting:'indoor',desc:'She chooses the style. Daddy attempts the engineering.'},
+    {id:7,name:'Make Homemade Pizza',emoji:'🍕',setting:'indoor',desc:'Make individual pizzas and let Kiara choose the toppings.'},
+    {id:8,name:'Thrift-Store Treasure Hunt',emoji:'🕵️',setting:'mixed',desc:'Set a tiny budget and each find the funniest or coolest treasure.'},
+    {id:9,name:'Photo Shoot Adventure',emoji:'📸',setting:'mixed',desc:'Take turns being photographer and model somewhere fun.'},
+    {id:10,name:'Build-a-Bear / Stuffed-Animal Date',emoji:'🧸',setting:'indoor',desc:'Create a new friend and invent its entire backstory.'},
+    {id:11,name:'Bowling Date',emoji:'🎳',setting:'indoor',desc:'Bumpers allowed. Winning is significantly less important than snacks.'},
+    {id:12,name:'Daddy–Daughter Fancy Dinner at Home',emoji:'🍽️',setting:'indoor',desc:'Dress up, make menus, use fancy glasses, and have a restaurant night at home.'},
+    {id:13,name:'First Signs of Spring Nature Hunt',emoji:'🌱',setting:'outdoor',months:[3,4,5],minTemp:42,maxRain:45,desc:'Hunt for flowers, buds, birds, puddles, and other signs winter is ending.'},
+    {id:14,name:'Plant Something Together',emoji:'🌻',setting:'outdoor',months:[4,5,6],minTemp:45,maxRain:45,desc:'Pick flowers, herbs, or strawberries and make them Kiara’s plants.'},
+    {id:15,name:'Bike/Scooter Adventure',emoji:'🛴',setting:'outdoor',minTemp:50,maxTemp:90,maxRain:35,desc:'Ride somewhere with a destination: playground, snack, or little picnic.'},
+    {id:16,name:'Zoo Day',emoji:'🦁',setting:'outdoor',minTemp:45,maxTemp:88,maxRain:35,desc:'Kiara chooses the route and the animals you absolutely have to see.'},
+    {id:17,name:'Make a Fairy Garden',emoji:'🧚',setting:'mixed',months:[4,5,6,7,8,9],desc:'Use a planter or little outdoor spot to create a tiny fairy world.'},
+    {id:18,name:'Daddy–Daughter Treasure Hunt',emoji:'🗺️',setting:'mixed',desc:'A clue-by-clue scavenger hunt with a tiny prize at the end.'},
+    {id:19,name:'Daddy–Daughter Painting Night',emoji:'🎨',setting:'indoor',desc:'Canvases, music, and either handprint art or your own versions of the same painting.'},
+    {id:20,name:'Neighborhood Photo Safari',emoji:'📷',setting:'outdoor',minTemp:45,maxTemp:92,maxRain:40,desc:'Photograph a list of finds: a bird, red door, heart shape, funny mailbox, and more.'},
+    {id:21,name:'Picnic at the Park',emoji:'🧺',setting:'outdoor',minTemp:55,maxTemp:88,maxRain:25,desc:'Pack lunch together and let Kiara choose the best picnic spot.'},
+    {id:22,name:'Make Giant Sidewalk-Chalk Art',emoji:'🖍️',setting:'outdoor',minTemp:50,maxRain:25,desc:'Turn the driveway into one enormous drawing, town, road system, or game.'},
+    {id:23,name:'Mini Golf',emoji:'⛳',setting:'mixed',minTemp:45,maxTemp:92,maxRain:45,desc:'A low-stakes tournament where ridiculous victory dances are encouraged.'},
+    {id:24,name:'Farm / Petting Zoo Day',emoji:'🐐',setting:'outdoor',months:[4,5,6,7,8,9,10],minTemp:48,maxRain:35,desc:'Feed animals and decide which one has the best personality.'},
+    {id:25,name:'Daddy–Daughter Ice Cream Date',emoji:'🍦',setting:'mixed',minTemp:50,desc:'Kiara chooses Daddy’s flavor and Daddy chooses Kiara’s.'},
+    {id:26,name:'Living-Room Sleepover',emoji:'🛏️',setting:'indoor',desc:'Sleeping bags, fort, snacks, flashlight stories, and a movie.'},
+    {id:27,name:'Backyard Water Park',emoji:'💦',setting:'outdoor',months:[6,7,8,9],minTemp:76,maxRain:30,desc:'Sprinkler, kiddie pool, slip-and-slide, water toys, and frozen treats.'},
+    {id:28,name:'Water Balloon Olympics',emoji:'🎈',setting:'outdoor',months:[6,7,8,9],minTemp:74,maxRain:35,desc:'Target toss, relays, splash games, and extremely unofficial medals.'},
+    {id:29,name:'Cupcake Decorating Challenge',emoji:'🧁',setting:'indoor',desc:'Start with plain cupcakes and create themed masterpieces.'},
+    {id:30,name:'Home Carnival Day',emoji:'🎟️',setting:'indoor',desc:'Tickets, homemade games and rides, prizes, popcorn, and carnival music.'},
+    {id:31,name:'Basement Theater Night',emoji:'🎬',setting:'indoor',desc:'Movie tickets, dim lights, blankets, popcorn, and Kiara picks the feature.'},
+    {id:32,name:'Daddy–Daughter Cooking Challenge',emoji:'👩‍🍳',setting:'indoor',desc:'Kiara chooses a few ingredients and you make something together.'},
+    {id:33,name:'Children’s Museum / Science Museum Day',emoji:'🔬',setting:'indoor',desc:'Follow whatever she is interested in instead of trying to see everything.'},
+    {id:34,name:'Backyard Science Day',emoji:'🧪',setting:'mixed',minTemp:45,maxRain:55,desc:'Pick a few simple experiments: color mixing, sink-or-float, volcanoes, balloons, or slime.'},
+    {id:35,name:'Sunset Adventure',emoji:'🌅',setting:'outdoor',minTemp:45,maxRain:30,desc:'Bring a blanket and snack somewhere with a good view and watch the sun disappear.'},
+    {id:36,name:'Make Friendship Bracelets',emoji:'💖',setting:'indoor',desc:'Make one for Daddy and one for Kiara.'},
+    {id:37,name:'Pick Flowers and Make a Bouquet',emoji:'💐',setting:'mixed',months:[4,5,6,7,8,9],minTemp:45,maxRain:40,desc:'Pick or buy flowers and arrange one beautiful bouquet together.'},
+    {id:38,name:'Farmers Market Adventure',emoji:'🥕',setting:'outdoor',months:[5,6,7,8,9,10],minTemp:48,maxRain:40,desc:'Choose one fruit, one treat, and one weird thing to try.'},
+    {id:39,name:'Daddy–Daughter Dance Party',emoji:'💃',setting:'indoor',desc:'Five song picks each. Costumes and dramatic lighting are fair game.'},
+    {id:40,name:'Apple Orchard Day',emoji:'🍎',setting:'outdoor',months:[9,10],minTemp:45,maxTemp:80,maxRain:35,desc:'Pick apples, drink cider, and find the best donut afterward.'},
+    {id:41,name:'Pumpkin Patch',emoji:'🎃',setting:'outdoor',months:[9,10],minTemp:42,maxTemp:78,maxRain:35,desc:'Pick pumpkins together, then carve or paint them at home.'},
+    {id:42,name:'Fall Leaf Hunt',emoji:'🍂',setting:'outdoor',months:[10,11],minTemp:38,maxRain:40,desc:'Find the best colors and shapes and bring a few favorites home.'},
+    {id:43,name:'Halloween Costume Adventure',emoji:'👻',setting:'indoor',months:[10],desc:'Browse, invent, or build part of a Halloween costume together.'},
+    {id:44,name:'Make a Giant Cardboard Creation',emoji:'📦',setting:'indoor',desc:'Castle, spaceship, Bluey house, store, car—whatever Kiara invents.'},
+    {id:45,name:'Daddy–Daughter Arcade Date',emoji:'🕹️',setting:'indoor',desc:'Give Kiara a fixed pile of credits and let her choose every game.'},
+    {id:46,name:'Ice Cream Sundae Bar',emoji:'🍨',setting:'indoor',desc:'Toppings everywhere. Name your creations and crown a winner.'},
+    {id:47,name:'Make Christmas Ornaments Together',emoji:'🎄',setting:'indoor',months:[11,12],desc:'Make one dated ornament to save from this Daddy–Daughter year.'},
+    {id:48,name:'Christmas-Lights Drive',emoji:'✨',setting:'mixed',months:[12],desc:'Pajamas, cocoa, Christmas music, and Kiara judges the houses.'},
+    {id:49,name:'Daddy–Daughter Christmas Shopping Date',emoji:'🎁',setting:'indoor',months:[11,12],desc:'Help Kiara secretly pick out a Christmas gift for Mom.'},
+    {id:50,name:'Make a Gingerbread House',emoji:'🏠',setting:'indoor',months:[12],desc:'Structural integrity is optional. Eating the decorations is expected.'},
+    {id:51,name:'Kiara Chooses Everything Day',emoji:'👑',setting:'mixed',desc:'Within reasonable boundaries, she chooses the food, music, activity, and movie.'},
+    {id:52,name:'Year-in-Review Daddy–Daughter Date',emoji:'📖',setting:'indoor',minCompleted:40,desc:'Look through your adventure photos, choose favorites, and make a little yearbook together.'}
+  ];
+  const els = {pick:document.querySelector('#pickButton'),result:document.querySelector('#resultCard'),resultEmoji:document.querySelector('#resultEmoji'),resultTitle:document.querySelector('#resultTitle'),resultDescription:document.querySelector('#resultDescription'),weatherWhy:document.querySelector('#weatherWhy'),seasonWhy:document.querySelector('#seasonWhy'),done:document.querySelector('#doneButton'),reroll:document.querySelector('#rerollButton'),progressText:document.querySelector('#progressText'),progressNumber:document.querySelector('#progressNumber'),progressFill:document.querySelector('#progressFill'),remainingCount:document.querySelector('#remainingCount'),completedCount:document.querySelector('#completedCount'),weekendDay:document.querySelector('#weekendDay'),weekendLabel:document.querySelector('#weekendLabel'),weatherMain:document.querySelector('#weatherMain'),weatherSub:document.querySelector('#weatherSub'),weatherIcon:document.querySelector('#weatherIcon'),weatherStatus:document.querySelector('#weatherStatus'),showCompleted:document.querySelector('#showCompletedButton'),completedList:document.querySelector('#completedList'),undo:document.querySelector('#undoButton'),reset:document.querySelector('#resetButton')};
+  let state=loadState(), weather=null, currentPick=null, weatherRequestId=0;
+  function loadState(){try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');return{completed:Array.isArray(saved.completed)?saved.completed.filter(Number.isInteger):[],history:Array.isArray(saved.history)?saved.history.filter(Number.isInteger):[],weekendDay:saved.weekendDay===0?0:6};}catch{return{completed:[],history:[],weekendDay:6};}}
+  function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+  function targetWeekendDate(dayOfWeek){const now=new Date();const currentDay=now.getDay();const delta=(dayOfWeek-currentDay+7)%7;return new Date(now.getFullYear(),now.getMonth(),now.getDate()+delta);}
+  function isoDateLocal(date){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;}
+  function niceDate(date){return new Intl.DateTimeFormat('en-US',{weekday:'long',month:'short',day:'numeric'}).format(date);}
+  function wmo(code){if(code===0)return{label:'Clear',icon:'☀️'};if([1,2].includes(code))return{label:'Partly sunny',icon:'🌤️'};if(code===3)return{label:'Cloudy',icon:'☁️'};if([45,48].includes(code))return{label:'Foggy',icon:'🌫️'};if([51,53,55,56,57].includes(code))return{label:'Drizzly',icon:'🌦️'};if([61,63,65,66,67,80,81,82].includes(code))return{label:'Rainy',icon:'🌧️'};if([71,73,75,77,85,86].includes(code))return{label:'Snowy',icon:'❄️'};if([95,96,99].includes(code))return{label:'Stormy',icon:'⛈️'};return{label:'Forecast',icon:'🌤️'};}
+  async function loadWeather(){
+    const requestId=++weatherRequestId,target=targetWeekendDate(state.weekendDay),targetIso=isoDateLocal(target);
+    els.weekendLabel.textContent=`${state.weekendDay===6?'SATURDAY':'SUNDAY'} • ${niceDate(target).toUpperCase()}`;els.weatherMain.textContent='Checking the weather…';els.weatherSub.textContent=LOCATION.name;els.weatherStatus.textContent='Weather: loading';
+    const params=new URLSearchParams({latitude:String(LOCATION.latitude),longitude:String(LOCATION.longitude),daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum',temperature_unit:'fahrenheit',precipitation_unit:'inch',timezone:LOCATION.timezone,forecast_days:'7'});
+    try{const response=await fetch(`https://api.open-meteo.com/v1/forecast?${params}`,{cache:'no-store'});if(!response.ok)throw new Error();const data=await response.json();if(requestId!==weatherRequestId)return;const idx=data.daily?.time?.indexOf(targetIso)??-1;if(idx<0)throw new Error();weather={date:targetIso,code:data.daily.weather_code[idx],high:Math.round(data.daily.temperature_2m_max[idx]),low:Math.round(data.daily.temperature_2m_min[idx]),rainChance:Math.round(data.daily.precipitation_probability_max[idx]??0),precipitation:Number(data.daily.precipitation_sum[idx]??0)};const c=wmo(weather.code);els.weatherMain.textContent=`${c.label} • ${weather.high}° / ${weather.low}°`;els.weatherSub.textContent=`${weather.rainChance}% rain chance • ${LOCATION.name}`;els.weatherIcon.textContent=c.icon;els.weatherStatus.textContent=`Weather: updated for ${niceDate(target)}`;}catch{weather=null;els.weatherMain.textContent='Weather unavailable';els.weatherSub.textContent='No problem — I’ll still pick by season.';els.weatherIcon.textContent='🎲';els.weatherStatus.textContent='Weather: fallback mode';}
+  }
+  function inSeason(a,m){return !a.months||a.months.includes(m);}
+  function weatherCompatible(a){if(!weather)return true;if(a.minTemp!=null&&weather.high<a.minTemp)return false;if(a.maxTemp!=null&&weather.high>a.maxTemp)return false;if(a.maxRain!=null&&weather.rainChance>a.maxRain)return false;return true;}
+  function scoreActivity(a,m){let s=50;if(a.months?.includes(m))s+=22;if(!weather)return s;const rainy=weather.rainChance>=50||weather.precipitation>=.18,gorgeous=weather.rainChance<=25&&weather.high>=58&&weather.high<=82,cold=weather.high<45,veryHot=weather.high>90;if(a.setting==='outdoor'){s+=gorgeous?26:8;if(rainy)s-=40;if(cold||veryHot)s-=25;}else if(a.setting==='indoor'){s+=rainy||cold||veryHot?24:4;}else{s+=12;if(rainy)s-=5;}if(a.minTemp!=null)s+=Math.min(10,Math.max(0,weather.high-a.minTemp)/3);if(a.maxRain!=null)s+=Math.min(8,Math.max(0,a.maxRain-weather.rainChance)/7);return s;}
+  function getEligible(){const completed=new Set(state.completed),target=targetWeekendDate(state.weekendDay),month=target.getMonth()+1;const strict=activities.filter(a=>!completed.has(a.id)&&inSeason(a,month)&&weatherCompatible(a)&&(a.minCompleted==null||state.completed.length>=a.minCompleted));if(strict.length)return{list:strict,month,relaxed:false};const seasonal=activities.filter(a=>!completed.has(a.id)&&inSeason(a,month)&&(a.minCompleted==null||state.completed.length>=a.minCompleted));if(seasonal.length)return{list:seasonal,month,relaxed:true};return{list:activities.filter(a=>!completed.has(a.id)),month,relaxed:true};}
+  function pickAdventure(){if(state.completed.length>=activities.length){currentPick=null;showFinished();return;}const{list,month,relaxed}=getEligible();if(!list.length)return;const ranked=list.map(a=>({a,score:scoreActivity(a,month)})).sort((x,y)=>y.score-x.score),cutoff=ranked[Math.min(7,ranked.length-1)].score,top=ranked.filter(x=>x.score>=cutoff).slice(0,10),chosen=top[Math.floor(Math.random()*top.length)].a;currentPick=chosen;showPick(chosen,month,relaxed);}
+  function showPick(a,m,relaxed){els.resultEmoji.textContent=a.emoji;els.resultTitle.textContent=a.name;els.resultDescription.textContent=a.desc;els.weatherWhy.textContent=weatherReason(a,relaxed);els.seasonWhy.textContent=seasonReason(a,m);els.done.disabled=false;els.done.textContent='✓ We did it!';els.result.classList.remove('hidden');els.result.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}
+  function weatherReason(a,relaxed){if(!weather)return'🎲 Picked without weather';if(relaxed)return'🌦️ Best available match';if(a.setting==='indoor'&&weather.rainChance>=45)return'🌧️ Great rainy-day pick';if(a.setting==='outdoor')return`☀️ Works with ${weather.high}° & ${weather.rainChance}% rain`;return`🌤️ Fits the ${weather.high}° forecast`;}
+  function seasonReason(a,m){if(a.months)return`🗓️ Right for ${new Intl.DateTimeFormat('en-US',{month:'long'}).format(new Date(2026,m-1,1))}`;return'💖 Good any time of year';}
+  function showFinished(){els.resultEmoji.textContent='🏆';els.resultTitle.textContent='You did all 52!';els.resultDescription.textContent='That is an entire year of Daddy + Kiara adventures. Time to look through the photos and start Year Two.';els.weatherWhy.textContent='52 weekends together';els.seasonWhy.textContent='💖 Mission accomplished';els.done.disabled=true;els.result.classList.remove('hidden');}
+  function markDone(){if(!currentPick||state.completed.includes(currentPick.id))return;state.completed.push(currentPick.id);state.history.push(currentPick.id);saveState();renderProgress();renderCompleted();els.done.disabled=true;els.done.textContent='✓ Added to our memories';burstConfetti(els.done);}
+  function renderProgress(){const done=state.completed.length,pct=Math.round(done/activities.length*100);els.progressText.textContent=`${done} of ${activities.length} adventures`;els.progressNumber.textContent=`${pct}%`;els.progressFill.style.width=`${pct}%`;els.remainingCount.textContent=String(activities.length-done);els.completedCount.textContent=String(done);els.undo.disabled=state.history.length===0;}
+  function renderCompleted(){if(!state.completed.length){els.completedList.innerHTML='<p>No completed adventures yet.</p>';return;}const items=state.completed.map(id=>activities.find(a=>a.id===id)).filter(Boolean);els.completedList.innerHTML=`<ol>${items.map(a=>`<li>${escapeHtml(a.emoji)} ${escapeHtml(a.name)}</li>`).join('')}</ol>`;}
+  function escapeHtml(v){return String(v).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+  function undoLast(){const id=state.history.pop();if(id==null)return;const i=state.completed.lastIndexOf(id);if(i>=0)state.completed.splice(i,1);saveState();renderProgress();renderCompleted();}
+  function resetYear(){if(!confirm('Reset all 52 adventures and start the year over?'))return;state.completed=[];state.history=[];currentPick=null;saveState();renderProgress();renderCompleted();els.result.classList.add('hidden');}
+  function burstConfetti(origin){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=origin.getBoundingClientRect(),bits=['✨','💖','⭐','🎉'];for(let i=0;i<18;i++){const n=document.createElement('span');n.className='confetti';n.textContent=bits[i%bits.length];n.style.left=`${r.left+r.width/2}px`;n.style.top=`${r.top+r.height/2}px`;n.style.setProperty('--x',`${(Math.random()-.5)*240}px`);n.style.setProperty('--y',`${-50-Math.random()*180}px`);document.body.appendChild(n);setTimeout(()=>n.remove(),950);}}
+  els.pick.addEventListener('click',pickAdventure);els.reroll.addEventListener('click',pickAdventure);els.done.addEventListener('click',markDone);els.weekendDay.addEventListener('change',()=>{state.weekendDay=Number(els.weekendDay.value)===0?0:6;saveState();loadWeather();});els.showCompleted.addEventListener('click',()=>{const hidden=els.completedList.classList.toggle('hidden');els.showCompleted.textContent=hidden?'Show completed adventures':'Hide completed adventures';});els.undo.addEventListener('click',undoLast);els.reset.addEventListener('click',resetYear);
+  els.weekendDay.value=String(state.weekendDay);renderProgress();renderCompleted();loadWeather();
+})();
+</script>
+</body>
+</html>
